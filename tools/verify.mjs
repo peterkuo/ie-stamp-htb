@@ -8,7 +8,12 @@ import { offlineHTML } from './offline.mjs';
 import { isAllowedPreviewFile } from './preview.mjs';
 import { validateDirectoryNames } from './directory-names.mjs';
 
-const { messages, detectLanguage } = createRequire(import.meta.url)('../locales.js');
+const { messages, detectLanguage, matchLanguage } = createRequire(import.meta.url)('../locales.js');
+const {
+  LAW_META,
+  isLawReviewDue,
+  calculateIrelandProperty
+} = createRequire(import.meta.url)('../calc.js');
 const read = file => readFileSync(file,'utf8').replaceAll('\r\n','\n');
 
 test('manual update instructions require a visible update control', () => {
@@ -19,17 +24,69 @@ test('manual update instructions require a visible update control', () => {
   assert.doesNotMatch(read('offline.html'), /data-text="(?:updates|browserUpdates|downloadHelp)"/);
 });
 
-test('18 languages, complete labels and primary language fallback', () => {
-  assert.equal(Object.keys(messages).length,18);
-  for (const [lang, t] of Object.entries(messages)) {
-    assert.equal(detectLanguage([lang]),lang);
-    for (const field of Object.keys(messages.en)) assert.ok(t[field]?.trim(),lang+' '+field);
-    for (const [,field] of read('index.html').matchAll(/data-text="([^"]+)"/g)) assert.ok(t[field],field);
+test('IE region marker, LAW_META, single-language en fallback and complete data-text labels', () => {
+  const page = read('index.html');
+  assert.match(page, /<html[^>]+data-region="IE"/);
+  assert.equal(LAW_META.region, 'IE');
+  assert.ok(LAW_META.taxYear && LAW_META.effectiveFrom && LAW_META.reviewDue && LAW_META.authority && LAW_META.officialUrl);
+  assert.equal(isLawReviewDue('2026-12-27'), false);
+  assert.equal(isLawReviewDue('2027-01-01'), true);
+  assert.equal(isLawReviewDue('2027-01-02'), true);
+
+  assert.equal(Object.keys(messages).length, 1);
+  assert.ok(messages.en);
+  assert.equal(detectLanguage(['en-IE']), 'en');
+  assert.equal(detectLanguage(['zh-TW']), 'en');
+  assert.equal(matchLanguage('en-IE'), 'en');
+  for (const [, field] of page.matchAll(/data-text="([^"]+)"/g)) {
+    assert.ok(messages.en[field]?.trim(), 'Missing en key for ' + field);
   }
-  assert.equal(detectLanguage(['pl-PL','pt-BR']),'en');
-  assert.equal(detectLanguage(['zh-Hant-CN']),'zh-TW');
-  assert.equal(detectLanguage(['zh-Hans-HK']),'zh-CN');
-  assert.equal(detectLanguage([], 'fr-CA'),'fr');
+});
+
+test('Ireland Stamp Duty, HTB, and Central Bank LTI/LTV integer-cent accuracy', () => {
+  // Second-hand residential tiers: 1% <=1M, 2% 1M-1.5M, 6% >1.5M
+  assert.equal(calculateIrelandProperty({ propertyType: 'secondhand', price: 400000 }).stampDuty.totalCents, 400000);
+  assert.equal(calculateIrelandProperty({ propertyType: 'secondhand', price: 1000000 }).stampDuty.totalCents, 1000000);
+  assert.equal(calculateIrelandProperty({ propertyType: 'secondhand', price: 1250000 }).stampDuty.totalCents, 1500000);
+  const tier6 = calculateIrelandProperty({ propertyType: 'secondhand', price: 2000000 });
+  assert.equal(tier6.stampDuty.totalCents, 5000000); // €10k + €10k + €30k = €50k
+  assert.equal(tier6.stampDuty.rows.reduce((s, r) => s + r.taxCents, 0), tier6.stampDuty.totalCents);
+
+  // Apartment block 3+ units caps top tier at 2%
+  const aptBlock = calculateIrelandProperty({ propertyType: 'secondhand', price: 2000000, apartmentBlockExempt: true });
+  assert.equal(aptBlock.stampDuty.totalCents, 3000000); // €10k + €10k + €10k = €30k
+
+  // Bulk 10+ houses flat 15%
+  assert.equal(calculateIrelandProperty({ propertyType: 'secondhand', price: 1000000, bulkTenPlus: true }).stampDuty.totalCents, 15000000);
+
+  // New build VAT-exclusive base (13.5% VAT)
+  const new400 = calculateIrelandProperty({ propertyType: 'new', buyerType: 'ftb', price: 400000, income: 95000, taxPaid4Yr: 32000 });
+  assert.equal(new400.stampDuty.baseCents, 35242291);
+  assert.equal(new400.stampDuty.totalCents, 352423);
+  assert.equal(new400.stampDuty.rows.reduce((s, r) => s + r.taxCents, 0), new400.stampDuty.totalCents);
+  assert.equal(new400.htb.eligible, true);
+  assert.equal(new400.htb.refundCents, 3000000); // €30k cap
+  assert.equal(new400.mortgage.maxMortgageCents, 36000000); // 90% LTV binds before 4x LTI (€380k)
+  assert.equal(new400.mortgage.netCashDepositCents, 1000000); // €40k - €30k = €10k
+
+  // Enhanced €35k HTB cap
+  const new35k = calculateIrelandProperty({ propertyType: 'new', buyerType: 'ftb', price: 400000, income: 95000, taxPaid4Yr: 34500, htbCapMode: '35k' });
+  assert.equal(new35k.htb.refundCents, 3450000);
+
+  // HTB €500k cliff-edge & 70% LTV floor & buyer/property exclusions
+  assert.equal(calculateIrelandProperty({ propertyType: 'new', buyerType: 'ftb', price: 500000, income: 120000, taxPaid4Yr: 40000 }).htb.refundCents, 3000000);
+  const cliff = calculateIrelandProperty({ propertyType: 'new', buyerType: 'ftb', price: 500001, income: 120000, taxPaid4Yr: 40000 });
+  assert.equal(cliff.htb.eligible, false);
+  assert.equal(cliff.htb.reason, 'over_500k');
+  assert.equal(cliff.htb.refundCents, 0);
+
+  const lowLtv = calculateIrelandProperty({ propertyType: 'new', buyerType: 'ftb', price: 400000, income: 60000, taxPaid4Yr: 30000 });
+  assert.equal(lowLtv.htb.eligible, false);
+  assert.equal(lowLtv.htb.reason, 'below_70_ltv'); // 4x €60k = €240k (60% LTV < 70%)
+
+  assert.equal(calculateIrelandProperty({ propertyType: 'secondhand', buyerType: 'ftb', price: 350000, income: 95000, taxPaid4Yr: 30000 }).htb.reason, 'secondhand');
+  assert.equal(calculateIrelandProperty({ propertyType: 'new', buyerType: 'mover', price: 350000, income: 95000, taxPaid4Yr: 30000 }).htb.reason, 'not_ftb');
+  assert.equal(calculateIrelandProperty({ propertyType: 'new', buyerType: 'mover', price: 400000, income: 95000 }).mortgage.maxLtiMortgageCents, 33250000); // 3.5x
 });
 
 test('one portable file with same version and full license', () => {
@@ -102,14 +159,10 @@ test('Help distinguishes browser and installed updates from fixed offline files'
   assert.match(page, /id="update"[\s\S]*?data-text="browserUpdates"[\s\S]*?id="offline"[\s\S]*?data-text="downloadHelp"/);
   assert.match(file, /data-text="fixedVersion"/);
   assert.doesNotMatch(file, /data-text="updates"|serviceWorker|location\.reload|id="offline"|id="update"|\bfetch\(/);
-  for (const t of Object.values(messages)) {
-    for (const key of ['checking','latest','updated','updateFailed','checkUpdate']) assert.ok(t[key]?.trim());
-    assert.ok(t.updates.includes(t.checkUpdate) && t.downloadHelp.includes('HTML'));
-    assert.ok(t.updates && t.browserUpdates && t.updates !== t.browserUpdates && t.fixedVersion.includes('HTML'));
-  }
-  assert.equal(messages['zh-TW'].checkUpdate,'檢查更新並安裝');
+  for (const key of ['checking','latest','updated','updateFailed','checkUpdate']) assert.ok(messages.en[key]?.trim());
+  assert.ok(messages.en.updates.includes(messages.en.checkUpdate) && messages.en.downloadHelp.includes('HTML'));
+  assert.ok(messages.en.updates && messages.en.browserUpdates && messages.en.updates !== messages.en.browserUpdates && messages.en.fixedVersion.includes('HTML'));
   assert.match(page, /<dialog\b(?:(?!<\/dialog>)[\s\S])*id="update"/);
-  assert.match(messages['zh-TW'].fixedVersion, /即使連網也不會自動更新/);
 });
 
 test('a download keeps the blank HTML for the displayed release', async () => {
@@ -200,12 +253,8 @@ test('reserve extra space below the top inset', () => {
   assert.match(css, /--top-gap:\s*[1-9]\d*px/);
 });
 
-test('localized public directory names', t => {
+test('localized public directory names', () => {
   const names = JSON.parse(read('tools/directory-names.json'));
-  assert.deepEqual(Object.keys(names).sort(), Object.keys(messages).sort());
-  if (Object.values(names).every(name => name === '')) {
-    return t.skip('Starter only. Fill all 18 names in tools/directory-names.json before publishing.');
-  }
   validateDirectoryNames(names);
 });
 
@@ -291,10 +340,8 @@ test('history stays on demand, separate from offline files and automatic upgrade
   assert.ok(worker.includes("'./versions.js'"));
   assert.doesNotMatch(worker,/\.\/history\//);
   assert.doesNotMatch(read('offline.html'),/id="versions"|\.\/history\/|src="\.\/versions\.js"/);
-  for (const t of Object.values(messages)) {
-    for (const key of ['pastTitle','pastCurrent','pastHint','openPast','savePast','pastAll',
-        'pastLoading','pastEmpty','pastUnavailable']) assert.ok(t[key]?.trim(),key);
-  }
+  for (const key of ['pastTitle','pastCurrent','pastHint','openPast','savePast','pastAll',
+      'pastLoading','pastEmpty','pastUnavailable']) assert.ok(messages.en[key]?.trim(),key);
 });
 
 test('archive index is complete, newest first, with isolated, fixed, licensed copies', () => {

@@ -1,6 +1,6 @@
 {
-  "name": "ie-stamp-htb",
-  "short_name": "ie-stamp-htb",
+  "name": "IE Stamp Duty & HTB Calc",
+  "short_name": "IE Stamp & HTB",
   "lang": "en",
   "start_url": "./",
   "scope": "./",
