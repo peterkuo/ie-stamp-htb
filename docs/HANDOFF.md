@@ -54,3 +54,11 @@
 | `id` | Hitung bea meterai properti Irlandia (1%/2%/6%), pengembalian Help to Buy, dan batas KPR 4x LTI Bank Sentral secara luring. |
 | `vi` | Tính ngoại tuyến thuế trước bạ nhà ở Ireland (1%/2%/6%), hoàn thuế Help to Buy và hạn mức vay mua nhà 4x LTI. |
 | `th` | คำนวณอากรแสตมป์บ้านในไอร์แลนด์ (1%/2%/6%) เงินคืน Help to Buy และวงเงินกู้บ้าน 4x LTI แบบออฟไลน์ |
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-27T14:48:05.782Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/ie-stamp-htb（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/ie-stamp-htb/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs ie-stamp-htb --sync --queue` 投遞至 `webApps` 待合批收錄。
