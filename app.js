@@ -331,7 +331,34 @@ function renderCbiGrid(result) {
   }
 }
 
+// Validate the complete amount before parsing, saving or sharing it.
+function validPrice() {
+  const input = document.getElementById('priceInput');
+  const raw = input.value.trim();
+  const valid = /^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?$/.test(raw);
+  if (input.getAttribute('aria-invalid') === String(!valid)) return valid;
+  input.setAttribute('aria-invalid', String(!valid));
+  input.style.outline = valid ? '' : '2px solid currentColor';
+  let hint = document.getElementById('amountFormatHint');
+  if (!hint) {
+    hint = document.createElement('small');
+    hint.id = 'amountFormatHint';
+    hint.setAttribute('role', 'alert');
+    hint.textContent = '⚠ 1234.56';
+    input.parentElement.after(hint);
+    input.setAttribute('aria-errormessage', hint.id);
+  }
+  hint.hidden = valid;
+  for (const node of document.querySelectorAll('#panelBreakdown, #kpiStamp, #kpiHtb, #kpiLoan')) {
+    if (valid) node.style.removeProperty('display');
+    else node.style.setProperty('display', 'none', 'important');
+  }
+  for (const button of document.querySelectorAll('#shareResult, #copySummary, #printBtn, #tabBreakdownBtn')) button.disabled = !valid;
+  return valid;
+}
+
 function render() {
+  if (!validPrice()) return;
   const result = window.IEStampHTB.calculateIrelandProperty(state);
   window.__lastResult = result;
 
@@ -470,10 +497,12 @@ el('clearPrice').onclick = () => {
 
 function bindMoneyField(input, key, maxEur) {
   input.addEventListener('input', () => {
+    if (key === 'price' && !validPrice()) return;
     const parsed = parseMoneyInput(input.value, maxEur);
     applyState({ ...state, [key]: parsed }, { syncInputs: false });
   });
   input.addEventListener('blur', () => {
+    if (key === 'price' && !validPrice()) return;
     input.value = formatInputNumber(state[key]);
   });
 }
