@@ -1,0 +1,72 @@
+{
+  "slug": "ie-stamp-htb",
+  "region": "IE",
+  "modelFamily": "M11",
+  "defaultLang": "en",
+  "themeColor": "#15803d",
+  "bgColor": "#f7f7f4",
+  "displayNameEn": "IE Stamp Duty & HTB Calc (Ireland)",
+  "displayNameZh": "愛爾蘭印花稅與 Help to Buy",
+  "shortName": "IE Stamp Duty & HTB",
+  "descriptionEn": "Calculate 2026 Ireland residential Stamp Duty (1% up to €1M, 2% €1M–€1.5M, 6% over €1.5M on VAT-exclusive base) and Help to Buy (HTB 10% up to €30k/€35k, €500k cap, ≥70% LTV) offline.",
+  "langs": ["en", "zh-TW"],
+  "presets": {
+    "ftb400k": {
+      "propertyPriceEur": "400000.00",
+      "incomeTaxDirt4YrEur": "35000.00",
+      "buyerProfile": "ftb_new_build",
+      "priceVatBasis": "vat_exclusive",
+      "htbCapMode": "cap_30k",
+      "stampDutyRegime": "standard"
+    },
+    "ftb250k": {
+      "propertyPriceEur": "250000.00",
+      "incomeTaxDirt4YrEur": "30000.00",
+      "buyerProfile": "ftb_new_build",
+      "priceVatBasis": "vat_exclusive",
+      "htbCapMode": "cap_30k",
+      "stampDutyRegime": "standard"
+    },
+    "over500k": {
+      "propertyPriceEur": "550000.00",
+      "incomeTaxDirt4YrEur": "40000.00",
+      "buyerProfile": "ftb_new_build",
+      "priceVatBasis": "vat_exclusive",
+      "htbCapMode": "cap_30k",
+      "stampDutyRegime": "standard"
+    },
+    "luxury2m": {
+      "propertyPriceEur": "2000000.00",
+      "incomeTaxDirt4YrEur": "35000.00",
+      "buyerProfile": "secondhand_or_mover",
+      "priceVatBasis": "vat_exclusive",
+      "htbCapMode": "cap_30k",
+      "stampDutyRegime": "standard"
+    }
+  },
+  "directoryNames": {
+    "en": "IE Stamp Duty & HTB Calc (Ireland)",
+    "zh-TW": "愛爾蘭印花稅與 Help to Buy",
+    "zh-CN": "爱尔兰印花税与购房补贴",
+    "ja": "アイルランド印紙税・HTB試算",
+    "ko": "아일랜드 인지세·HTB 계산기",
+    "es": "Impuesto de Timbre y HTB (Irlanda)",
+    "pt": "Imposto de Selo e HTB (Irlanda)",
+    "fr": "Droits de timbre et HTB (Irlanda)",
+    "de": "Stempelsteuer & HTB (Irland)",
+    "it": "Imposta di bollo e HTB (Irlanda)",
+    "ru": "Гербовый сбор и HTB (Ирландия)",
+    "tr": "İrlanda Damga Vergisi ve HTB",
+    "ar": "ضريبة الدمغة وHTB (أيرلندا)",
+    "hi": "आयरलैंड स्टाम्प ड्यूटी व HTB",
+    "bn": "আয়ারল্যান্ড স্ট্যাম্প ডিউটি ও HTB",
+    "id": "Bea Meterai & HTB (Irlandia)",
+    "vi": "Thuế trước bạ & HTB (Ireland)",
+    "th": "อากรแสตมป์และ HTB (ไอร์แลนด์)"
+  },
+  "lawScopeZh": "愛爾蘭稅務局（Revenue.ie）2026 住宅印花稅（1% ≤ €1M、2% €1M–€1.5M、6% > €1.5M，預設未稅價計徵、另支援含 13.5% VAT 換算與 3+ 公寓／10+ 批次條款）與 Help to Buy（10% 上限 €30,000／€35,000、房價門檻 €500,000、≥70% LTV）之桌機雙欄、手機觸控與 A4 列印",
+  "taskSummaryZh": "愛爾蘭住宅印花稅 1%/2%/6% 與 Help to Buy (HTB) 2026 即時試算、情境預設、CSV 匯出與 A4 列印",
+  "phoneMinimumZh": "觸控目標 ≥ 44px，首屏即見 3 項核心 KPI 指標（預估印花稅、HTB 補助、預估前期現金）與完整明細",
+  "phoneReasonZh": "行動裝置快速試算愛爾蘭購屋印花稅級距與 Help to Buy 首購補助資格",
+  "desktopReasonZh": "桌面瀏覽器核對 2026 Revenue.ie 官方稅率級距、HTB 門檻與 A4 列印存檔"
+}

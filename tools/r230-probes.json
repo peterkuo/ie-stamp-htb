@@ -1,0 +1,267 @@
+{
+  "amount": {
+    "digits": 2,
+    "decimal": ".",
+    "group": ",",
+    "allowGrouping": false,
+    "allowSpaceGrouping": false,
+    "signed": false,
+    "empty": null,
+    "zero": null,
+    "grouped": [
+      "400,000.00",
+      null
+    ],
+    "min": "100",
+    "max": "5000000000",
+    "extra": [
+      [
+        "250000",
+        25000000
+      ],
+      [
+        "400000.00",
+        40000000
+      ],
+      [
+        "1200000.00",
+        120000000
+      ],
+      [
+        "1234567.89",
+        123456789
+      ],
+      [
+        "-1.00",
+        null
+      ],
+      [
+        "400000.123",
+        null
+      ]
+    ],
+    "basis": "IE-STAMP-PRICE: Strict positive EUR residential price parser (1.00..50000000.00, 2 decimal places / cents, ungrouped, unsigned)"
+  },
+  "fields": {
+    "propertyPriceField": {
+      "field": "propertyPriceEur",
+      "outputId": "stampDutyEur",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "400000.00",
+        400000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "0.00",
+          null
+        ],
+        [
+          "-100.00",
+          null
+        ],
+        [
+          "50000000.01",
+          null
+        ],
+        [
+          "400,000.00",
+          null
+        ],
+        [
+          "400000.123",
+          null
+        ]
+      ],
+      "basis": "Property purchase price in EUR (1.00..50000000.00, ungrouped, <=2dp)"
+    },
+    "incomeTaxDirtField": {
+      "field": "incomeTaxDirt4YrEur",
+      "outputId": "htbGrantEur",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "18500.00",
+        1850000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "5000000.01",
+          null
+        ],
+        [
+          "35,000.00",
+          null
+        ],
+        [
+          "35000.123",
+          null
+        ]
+      ],
+      "basis": "4-year Income Tax & DIRT paid in EUR (0.00..5000000.00, ungrouped, <=2dp)"
+    },
+    "buyerProfileField": {
+      "field": "buyerProfile",
+      "outputId": "htbGrantEur",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "secondhand_or_mover",
+        0
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "investor",
+          null
+        ],
+        [
+          "company",
+          null
+        ]
+      ],
+      "basis": "Buyer profile enum (ftb_new_build / ftb_low_ltv / secondhand_or_mover)"
+    },
+    "priceVatBasisField": {
+      "field": "priceVatBasis",
+      "outputId": "stampDutyEur",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "vat_inclusive_13_5",
+        352423
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "vat_23",
+          null
+        ],
+        [
+          "gross",
+          null
+        ]
+      ],
+      "basis": "Price VAT basis enum (vat_exclusive / vat_inclusive_13_5)"
+    },
+    "htbCapModeField": {
+      "field": "htbCapMode",
+      "outputId": "htbGrantEur",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "cap_35k",
+        3500000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "cap_40k",
+          null
+        ],
+        [
+          "legacy",
+          null
+        ]
+      ],
+      "basis": "HTB statutory cap enum (cap_30k / cap_35k)"
+    },
+    "stampDutyRegimeField": {
+      "field": "stampDutyRegime",
+      "outputId": "stampDutyEur",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "bulk_10plus",
+        6000000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "commercial",
+          null
+        ],
+        [
+          "exempt",
+          null
+        ]
+      ],
+      "basis": "Stamp duty regime enum (standard / apt_block_3plus / bulk_10plus)"
+    }
+  },
+  "boundaries": {
+    "htb500kCliff": {
+      "field": "propertyPriceEur",
+      "outputId": "htbEligible",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "499999.99",
+        true
+      ],
+      "at": [
+        "500000.00",
+        true
+      ],
+      "after": [
+        "500000.01",
+        false
+      ],
+      "basis": "HTB €500,000 purchase price cliff: <= €500,000.00 eligible (true); > €500,000.00 ineligible (false, €0)"
+    },
+    "stamp1mTier2Cliff": {
+      "field": "propertyPriceEur",
+      "outputId": "tier2DutyEur",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "999999.00",
+        0
+      ],
+      "at": [
+        "1000000.00",
+        0
+      ],
+      "after": [
+        "1000001.00",
+        2
+      ],
+      "basis": "Stamp Duty 1% to 2% bracket boundary at €1,000,000: <= €1M has €0 Tier 2 duty; €1,000,001 incurs €0.02 (2 cents) at 2%"
+    },
+    "stamp1500kTier3Cliff": {
+      "field": "propertyPriceEur",
+      "outputId": "tier3DutyEur",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "1499999.00",
+        0
+      ],
+      "at": [
+        "1500000.00",
+        0
+      ],
+      "after": [
+        "1500001.00",
+        6
+      ],
+      "basis": "Stamp Duty 2% to 6% bracket boundary at €1,500,000: <= €1.5M has €0 Tier 3 duty; €1,500,001 incurs €0.06 (6 cents) at 6%"
+    }
+  }
+}

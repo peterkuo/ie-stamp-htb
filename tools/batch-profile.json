@@ -1,0 +1,74 @@
+{
+  "version": "1.2.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "IE-STAMP-PRICE: Strict positive EUR residential price parser (1.00..50000000.00, 2 decimal places / cents, ungrouped, unsigned)",
+      "regional": true
+    },
+    "propertyPriceField": {
+      "kind": "field",
+      "basis": "Property purchase price in EUR (1.00..50000000.00, ungrouped, <=2dp)",
+      "regional": true
+    },
+    "incomeTaxDirtField": {
+      "kind": "field",
+      "basis": "4-year Income Tax & DIRT paid in EUR (0.00..5000000.00, ungrouped, <=2dp)",
+      "regional": true
+    },
+    "buyerProfileField": {
+      "kind": "field",
+      "basis": "Buyer profile enum (ftb_new_build / ftb_low_ltv / secondhand_or_mover)",
+      "regional": true
+    },
+    "priceVatBasisField": {
+      "kind": "field",
+      "basis": "Price VAT basis enum (vat_exclusive / vat_inclusive_13_5)",
+      "regional": true
+    },
+    "htbCapModeField": {
+      "kind": "field",
+      "basis": "HTB statutory cap enum (cap_30k / cap_35k)",
+      "regional": true
+    },
+    "stampDutyRegimeField": {
+      "kind": "field",
+      "basis": "Stamp duty regime enum (standard / apt_block_3plus / bulk_10plus)",
+      "regional": true
+    },
+    "htb500kCliff": {
+      "kind": "boundary",
+      "basis": "HTB €500,000 purchase price cliff: <= €500,000.00 eligible (true); > €500,000.00 ineligible (false, €0)",
+      "regional": true
+    },
+    "stamp1mTier2Cliff": {
+      "kind": "boundary",
+      "basis": "Stamp Duty 1% to 2% bracket boundary at €1,000,000: <= €1M has €0 Tier 2 duty; €1,000,001 incurs €0.02 (2 cents) at 2%",
+      "regional": true
+    },
+    "stamp1500kTier3Cliff": {
+      "kind": "boundary",
+      "basis": "Stamp Duty 2% to 6% bracket boundary at €1,500,000: <= €1.5M has €0 Tier 3 duty; €1,500,001 incurs €0.06 (6 cents) at 6%",
+      "regional": true
+    }
+  }
+}

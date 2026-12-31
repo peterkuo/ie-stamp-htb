@@ -4,20 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="region" content="IE">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="Ireland Residential Stamp Duty (1%, 2%, 6%), Help to Buy (HTB 10% up to €30k/€35k), and Central Bank 4x LTI & 90% LTV mortgage calculator. 100% local and offline.">
+  <meta name="theme-color" content="#15803d">
+  <meta name="description" content="Calculate 2026 Ireland residential Stamp Duty (1% up to €1M, 2% €1M–€1.5M, 6% over €1.5M on VAT-exclusive base) and Help to Buy (HTB 10% up to €30k/€35k, €500k cap, ≥70% LTV) offline.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="IE Stamp Duty & HTB Calc">
-  <meta property="og:description" content="Calculate Irish residential Stamp Duty (1%/2%/6%, VAT-excl. new builds), Help to Buy refund, and Central Bank 4x LTI mortgage cap offline.">
-  <title>IE Stamp Duty &amp; HTB Calc</title>
+  <meta property="og:title" content="IE Stamp Duty &amp; HTB Calc (Ireland)">
+  <meta property="og:description" content="Offline 2026 Ireland Revenue calculator for residential Stamp Duty (1%/2%/6%, VAT-exclusive base) and Help to Buy (HTB) relief.">
+  <title>IE Stamp Duty &amp; HTB Calc (2026)</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://taione.goatcounter.com; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icons/app-192.png">
+  <link rel="icon" href="./icons/app-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./icons/app-180.png">
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-shell.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
   <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
@@ -26,301 +29,207 @@
   <!-- /web:head -->
 </head>
 <body>
-  <main data-region="IE">
+  <a class="skip-link" href="#main" data-text="skipToMain">Skip to calculator</a>
+  <main id="main">
     <header class="topbar">
       <div class="brand">
-        <strong dir="ltr" data-text="appTitle">IE Stamp Duty &amp; HTB</strong>
-        <span class="version-line" dir="ltr">
-          <small id="version"></small>
-          <small class="byline">by TaiOne</small>
-        </span>
+        <div class="title-row">
+          <svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+            <path d="M6 18V10l6-4.5L18 10v8M10 18v-5h4v5" fill="none"></path>
+          </svg>
+          <strong data-text="appName">IE Stamp Duty &amp; HTB 2026</strong>
+        </div>
+        <span class="sub" data-text="appSub">1% / 2% / 6% Residential Stamp Duty · Help to Buy €30k/€35k · VAT-Excl. Base</span>
       </div>
-      <div class="topbar-actions">
-        <span class="region-pill" dir="ltr" title="Applicable to Ireland residential property (IE)">IE · 2025–26</span>
-        <button id="help" type="button" aria-label="Help &amp; Irish rules" aria-haspopup="dialog">?</button>
+      <div class="top-actions">
+        <label class="sr-only" for="langSelect" data-text="langLabel">Language</label>
+        <select id="langSelect" class="lang-select" aria-label="Language">
+          <option value="en" selected>EN</option>
+          <option value="zh-TW">繁體中文</option>
+        </select>
+        <a id="offline" class="btn-ghost" href="./offline.html" download="ie-stamp-htb-offline.html" data-text="offlineSave" data-title="offlineTitle">Offline version</a>
+        <button id="aboutBtn" type="button" class="btn-ghost" data-text="about">About</button>
       </div>
     </header>
 
-    <div id="errorBanner" class="error-banner" role="alert" hidden>
-      <span>Saved local state could not be loaded. Your data remains on this device.</span>
-      <button id="recoverBtn" type="button">Reset saved state</button>
+    <div class="law-banner" role="note">
+      <span class="law-pill" data-text="lawBadge">Revenue.ie 2026: 1% ≤€1M · 2% €1M–€1.5M · 6% &gt;€1.5M (VAT-Excl.) · HTB 10% up to €30k/€35k (≤€500k, ≥70% LTV)</span>
     </div>
 
-    <div id="lawReviewBanner" class="review-banner" role="status" hidden>
-      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.3 3.9 2.4 17.5A2 2 0 0 0 4.1 20.5h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span id="lawReviewText">Tax year review window passed — calculations remain open, please verify the latest Revenue.ie &amp; Central Bank announcements.</span>
-    </div>
+    <div id="alertHost" class="alert-host" aria-live="polite"></div>
 
-    <div class="mobile-kpi" aria-label="Live estimate summary">
-      <div class="kpi-chip">
-        <span data-text="kpiStampLabel">Stamp Duty</span>
-        <strong id="kpiStamp" class="tabular" dir="ltr">€3,524</strong>
-      </div>
-      <div class="kpi-chip">
-        <span data-text="kpiHtbLabel">HTB Refund</span>
-        <strong id="kpiHtb" class="tabular" dir="ltr">€30,000</strong>
-      </div>
-      <div class="kpi-chip">
-        <span data-text="kpiLoanLabel">Max Mortgage</span>
-        <strong id="kpiLoan" class="tabular" dir="ltr">€360,000</strong>
-      </div>
-    </div>
+    <section class="mobile-summary-strip" aria-label="Ireland Stamp Duty and HTB Summary">
+      <div class="ms-item"><span data-text="msStamp">Stamp Duty</span><strong id="msStampVal">€4,000.00</strong></div>
+      <div class="ms-item"><span data-text="msHtb">HTB Grant</span><strong id="msHtbVal">€30,000.00</strong></div>
+      <div class="ms-item"><span data-text="msCash">Upfront Cash</span><strong id="msCashVal">€14,000.00</strong></div>
+    </section>
 
-    <nav class="mobile-tabs" role="tablist" aria-label="Calculator sections">
-      <button id="tabInputsBtn" type="button" role="tab" aria-selected="true" aria-controls="panelInputs" data-text="tabInputs">Inputs</button>
-      <button id="tabBreakdownBtn" type="button" role="tab" aria-selected="false" aria-controls="panelBreakdown" data-text="tabBreakdown">Breakdown &amp; Cash</button>
-    </nav>
+    <div class="calc-grid">
+      <section class="panel inputs-panel" aria-labelledby="inputsHeading">
+        <div class="section-head">
+          <h1 id="inputsHeading" data-text="inputsHeading">Property, HTB &amp; Buyer Profile (2026)</h1>
+          <button id="resetBtn" type="button" class="btn-sm" data-text="resetBtn">Reset</button>
+        </div>
 
-    <div class="workspace">
-      <section id="panelInputs" class="panel inputs-panel is-active" role="tabpanel" aria-labelledby="tabInputsBtn">
-        <div class="field-group">
-          <div class="field-label" data-text="propertyTypeHeading">Property type</div>
-          <div id="propertyTypeGroup" class="segmented" role="radiogroup" aria-label="Property type">
-            <button type="button" class="seg-btn" data-prop="new" role="radio" aria-checked="true">
-              <span class="seg-main">New Build</span>
-              <span class="seg-sub">Excl. 13.5% VAT</span>
-            </button>
-            <button type="button" class="seg-btn" data-prop="secondhand" role="radio" aria-checked="false">
-              <span class="seg-main">Second-Hand</span>
-              <span class="seg-sub">No HTB · Full price</span>
-            </button>
-            <button type="button" class="seg-btn" data-prop="selfbuild" role="radio" aria-checked="false">
-              <span class="seg-main">Self-Build</span>
-              <span class="seg-sub">Duty on site</span>
-            </button>
+        <div class="preset-row" role="group" aria-label="Quick scenarios">
+          <button type="button" class="chip" data-preset="ftb400k" data-text="presetFtb400k">€400k FTB</button>
+          <button type="button" class="chip" data-preset="ftb250k" data-text="presetFtb250k">€250k FTB</button>
+          <button type="button" class="chip" data-preset="over500k" data-text="presetOver500k">€550k (&gt;500k)</button>
+          <button type="button" class="chip" data-preset="luxury2m" data-text="presetLuxury2m">€2M Luxury</button>
+        </div>
+
+        <div class="fields-grid">
+          <div class="field">
+            <label for="propertyPriceEur" data-text="lblPrice">Property Price (EUR)</label>
+            <input id="propertyPriceEur" name="propertyPriceEur" type="text" inputmode="decimal" autocomplete="off" value="400000.00">
+            <small class="hint" data-text="hintPrice">VAT-exclusive price by default (1–50,000,000 EUR, ungrouped). HTB requires ≤ €500,000.</small>
+          </div>
+          <div class="field">
+            <label for="incomeTaxDirt4YrEur" data-text="lblTaxPaid">4-Year Income Tax &amp; DIRT (EUR)</label>
+            <input id="incomeTaxDirt4YrEur" name="incomeTaxDirt4YrEur" type="text" inputmode="decimal" autocomplete="off" value="35000.00">
+            <small class="hint" data-text="hintTaxPaid">Total Irish Income Tax + DIRT paid in the prior 4 tax years (excludes USC &amp; PRSI).</small>
+          </div>
+          <div class="field field-wide">
+            <label for="buyerProfile" data-text="lblBuyerProfile">Buyer &amp; HTB Eligibility</label>
+            <select id="buyerProfile" name="buyerProfile">
+              <option value="ftb_new_build" data-text="profFtbNew" selected>FTB New Build (≥70% LTV)</option>
+              <option value="ftb_low_ltv" data-text="profFtbLowLtv">FTB New Build (&lt;70% LTV)</option>
+              <option value="secondhand_or_mover" data-text="profOther">Second-Hand / Home Mover</option>
+            </select>
+            <small class="hint" data-text="hintBuyerProfile">HTB applies only to First-Time Buyers of new builds / self-builds with mortgage ≥ 70% LTV.</small>
+          </div>
+          <div class="field field-wide">
+            <label for="priceVatBasis" data-text="lblVatBasis">Price VAT Basis (Stamp Duty)</label>
+            <select id="priceVatBasis" name="priceVatBasis">
+              <option value="vat_exclusive" data-text="vatExcl" selected>VAT-Exclusive (Standard)</option>
+              <option value="vat_inclusive_13_5" data-text="vatIncl">VAT-Incl. 13.5% (÷1.135)</option>
+            </select>
+            <small class="hint" data-text="hintVatBasis">Revenue charges Stamp Duty on VAT-exclusive consideration. Switch to ÷1.135 only if entering a VAT-inclusive developer sticker price.</small>
+          </div>
+          <div class="field field-wide">
+            <label for="htbCapMode" data-text="lblHtbCap">HTB Statutory Cap</label>
+            <select id="htbCapMode" name="htbCapMode">
+              <option value="cap_30k" data-text="cap30k" selected>€30,000 (Pre-7 Oct 2026)</option>
+              <option value="cap_35k" data-text="cap35k">€35,000 (From 7 Oct 2026)</option>
+            </select>
+            <small class="hint" data-text="hintHtbCap">Standard cap is €30,000; raised to €35,000 for qualifying contracts signed from 7 Oct 2026.</small>
+          </div>
+          <div class="field field-wide">
+            <label for="stampDutyRegime" data-text="lblRegime">Stamp Duty Regime</label>
+            <select id="stampDutyRegime" name="stampDutyRegime">
+              <option value="standard" data-text="regStandard" selected>Standard (1% / 2% / 6%)</option>
+              <option value="apt_block_3plus" data-text="regAptBlock">3+ Apt Block (Max 2%)</option>
+              <option value="bulk_10plus" data-text="regBulk10">Bulk 10+ Houses (15%)</option>
+            </select>
+            <small class="hint" data-text="hintRegime">3+ apartments in one block cap excess over €1.5M at 2%; 10+ bulk houses/duplexes incur flat 15%.</small>
           </div>
         </div>
 
-        <div class="field-group">
-          <div class="field-label" data-text="buyerStatusHeading">Buyer status (Central Bank &amp; HTB)</div>
-          <div id="buyerGroup" class="segmented segmented-2" role="radiogroup" aria-label="Buyer status">
-            <button type="button" class="seg-btn" data-buyer="ftb" role="radio" aria-checked="true">
-              <span class="seg-main">First-Time Buyer</span>
-              <span class="seg-sub">4× LTI · HTB eligible</span>
-            </button>
-            <button type="button" class="seg-btn" data-buyer="mover" role="radio" aria-checked="false">
-              <span class="seg-main">Home Mover</span>
-              <span class="seg-sub">3.5× LTI · No HTB</span>
-            </button>
+        <div class="storage-bar">
+          <label class="toggle-label">
+            <input id="saveToggle" type="checkbox">
+            <span data-text="saveToggle">Save in this browser</span>
+          </label>
+          <div class="clear-controls">
+            <button id="clearSavedBtn" type="button" class="btn-sm" hidden data-text="clearSaved">Clear saved data</button>
+            <button id="confirmClearBtn" type="button" class="btn-sm btn-danger" hidden data-text="confirmClear">Confirm clear?</button>
+            <button id="cancelClearBtn" type="button" class="btn-sm" hidden data-text="cancelBtn">Cancel</button>
           </div>
-        </div>
-
-        <div class="field-group">
-          <label class="field-label" for="priceInput" data-text="priceLabel">Property purchase price / valuation</label>
-          <div class="money-box">
-            <span class="currency-prefix" aria-hidden="true">€</span>
-            <input id="priceInput" type="text" inputmode="decimal" size="1" autocomplete="off" spellcheck="false" value="400,000" dir="ltr">
-            <button id="clearPrice" type="button" class="clear-btn" aria-label="Clear property price">
-              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-            </button>
-          </div>
-          <div class="preset-row" aria-label="Quick property price presets">
-            <button type="button" class="chip-btn" data-price="350000">€350k</button>
-            <button type="button" class="chip-btn" data-price="500000">€500k</button>
-            <button type="button" class="chip-btn" data-price="1100000">€1.1M</button>
-            <button type="button" class="chip-btn" data-price="1600000">€1.6M</button>
-          </div>
-        </div>
-
-        <div id="siteValueGroup" class="field-group" hidden>
-          <label class="field-label" for="siteValueInput" data-text="siteValueLabel">Site purchase value (Stamp Duty base)</label>
-          <div class="money-box money-box-sm">
-            <span class="currency-prefix" aria-hidden="true">€</span>
-            <input id="siteValueInput" type="text" inputmode="decimal" size="1" autocomplete="off" spellcheck="false" value="120,000" dir="ltr">
-          </div>
-        </div>
-
-        <div class="two-fields">
-          <div class="field-group">
-            <label class="field-label" for="incomeInput" data-text="incomeLabel">Gross annual household income</label>
-            <div class="money-box money-box-sm">
-              <span class="currency-prefix" aria-hidden="true">€</span>
-              <input id="incomeInput" type="text" inputmode="decimal" size="1" autocomplete="off" spellcheck="false" value="95,000" dir="ltr">
-            </div>
-          </div>
-          <div class="field-group">
-            <label class="field-label" for="taxPaidInput" data-text="taxPaidLabel">4-year Income Tax &amp; DIRT paid</label>
-            <div class="money-box money-box-sm">
-              <span class="currency-prefix" aria-hidden="true">€</span>
-              <input id="taxPaidInput" type="text" inputmode="decimal" size="1" autocomplete="off" spellcheck="false" value="32,000" dir="ltr">
-            </div>
-          </div>
-        </div>
-
-        <details id="exceptionsDetails" class="exceptions-box">
-          <summary data-text="exceptionsHeading">Contract date &amp; special exemptions</summary>
-          <div class="exceptions-body">
-            <div class="field-group">
-              <span class="field-label" data-text="htbCapLabel">Help to Buy (HTB) statutory cap</span>
-              <div id="htbCapGroup" class="segmented segmented-2" role="radiogroup" aria-label="HTB cap">
-                <button type="button" class="seg-btn seg-compact" data-cap="30k" role="radio" aria-checked="true">
-                  <span class="seg-main">€30,000 cap</span>
-                  <span class="seg-sub">Standard / pre-7 Oct 2026</span>
-                </button>
-                <button type="button" class="seg-btn seg-compact" data-cap="35k" role="radio" aria-checked="false">
-                  <span class="seg-main">€35,000 cap</span>
-                  <span class="seg-sub">Contracts from 7 Oct 2026</span>
-                </button>
-              </div>
-            </div>
-
-            <button id="aptBlockToggle" type="button" class="toggle-row" role="switch" aria-checked="false">
-              <span class="toggle-copy">
-                <span class="toggle-title" data-text="aptBlockLabel">Apartment block (3+ units · max 2% Stamp Duty)</span>
-                <span class="toggle-hint">Exempts the excess over €1.5M from the 6% residential tier.</span>
-              </span>
-              <span id="aptBlockPill" class="switch-pill" aria-hidden="true">Off</span>
-            </button>
-
-            <button id="bulkTenToggle" type="button" class="toggle-row" role="switch" aria-checked="false">
-              <span class="toggle-copy">
-                <span class="toggle-title" data-text="bulkBuyLabel">Bulk purchase (10+ houses/duplexes · 15% rate)</span>
-                <span class="toggle-hint">Applies flat 15% institutional rate to houses/duplexes acquired within 12 months.</span>
-              </span>
-              <span id="bulkTenPill" class="switch-pill" aria-hidden="true">Off</span>
-            </button>
-          </div>
-        </details>
-
-        <div class="input-footer">
-          <p id="regimeNote" class="regime-note">Revenue.ie &amp; Central Bank of Ireland · 2025–2026</p>
-          <button id="loadSampleBtn" type="button" class="chip-inline" data-text="loadSampleBtn">Sample</button>
         </div>
       </section>
 
-      <section id="panelBreakdown" class="panel result-panel" role="tabpanel" aria-labelledby="tabBreakdownBtn">
-        <div class="print-head">
-          <strong>IE Stamp Duty &amp; HTB Calc — Purchase Estimate</strong>
-          <span id="printSubtitle"></span>
-        </div>
-
-        <div class="hero-grid">
-          <div class="hero-card is-primary">
-            <div class="hero-label" data-text="stampHeroLabel">Estimated Stamp Duty</div>
-            <output id="stampDutyTotal" class="hero-value" for="priceInput" dir="ltr">€3,524.23</output>
-            <div id="stampDutySub" class="hero-sub tabular">Base €352,422.91 · 1.00% eff.</div>
-          </div>
-          <div class="hero-card is-accent">
-            <div class="hero-label" data-text="htbHeroLabel">Help to Buy (HTB)</div>
-            <output id="htbTotal" class="hero-value" for="priceInput taxPaidInput" dir="ltr">€30,000</output>
-            <div id="htbSub" class="hero-sub tabular">10% = €40k · Capped at €30k</div>
-          </div>
-          <div class="hero-card">
-            <div class="hero-label" data-text="loanHeroLabel">Max Mortgage</div>
-            <output id="maxLoanTotal" class="hero-value" for="incomeInput priceInput" dir="ltr">€360,000</output>
-            <div id="maxLoanSub" class="hero-sub tabular">90% LTV limit (4× LTI = €380k)</div>
-          </div>
-          <div class="hero-card">
-            <div class="hero-label" data-text="cashHeroLabel">Upfront Cash Needed</div>
-            <output id="cashNeededTotal" class="hero-value" for="priceInput incomeInput taxPaidInput" dir="ltr">€13,524.23</output>
-            <div id="cashNeededSub" class="hero-sub tabular">€10k net deposit + €3,524 duty</div>
+      <section class="panel results-panel" aria-labelledby="resultsHeading">
+        <div class="section-head">
+          <h2 id="resultsHeading" data-text="resultsHeading">Stamp Duty &amp; Help to Buy Estimate</h2>
+          <div class="action-row">
+            <button id="copyBtn" type="button" class="btn-sm" data-text="copyBtn">Copy</button>
+            <button id="csvBtn" type="button" class="btn-sm" data-text="csvBtn">Export CSV</button>
+            <button id="shareBtn" type="button" class="btn-sm" data-text="shareBtn">Share</button>
+            <button id="printBtn" type="button" class="btn-sm" data-text="printBtn">Print A4</button>
           </div>
         </div>
 
-        <div id="notices" class="notices" aria-live="polite"></div>
+        <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
 
-        <div class="breakdown-wrap">
+        <div class="kpi-grid">
+          <div class="kpi kpi-primary">
+            <span class="kpi-label" data-text="kpiStamp">Estimated Stamp Duty</span>
+            <strong id="kpiStampVal" class="kpi-value">€4,000.00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiHtb">Help to Buy (HTB)</span>
+            <strong id="kpiHtbVal" class="kpi-value">€30,000.00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiCash">Upfront Cash Needed</span>
+            <strong id="kpiCashVal" class="kpi-value">€14,000.00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiEffRate">Effective Duty Rate</span>
+            <strong id="kpiEffRateVal" class="kpi-value">1.00%</strong>
+          </div>
+        </div>
+
+        <div class="breakdown-block">
+          <h3 data-text="breakdownHeading">Itemized 2026 Revenue.ie Breakdown</h3>
+          <dl class="kv-list">
+            <div><dt data-text="rowBase">Stamp Duty Taxable Base</dt><dd id="rowBaseVal">—</dd></div>
+            <div><dt data-text="rowVatRemoved">13.5% VAT Stripped (if incl.)</dt><dd id="rowVatRemovedVal">—</dd></div>
+            <div><dt data-text="rowTier1">Tier 1: 1% (up to €1,000,000)</dt><dd id="rowTier1Val">—</dd></div>
+            <div><dt data-text="rowTier2">Tier 2: 2% (€1M – €1.5M)</dt><dd id="rowTier2Val">—</dd></div>
+            <div><dt data-text="rowTier3">Tier 3: Over €1,500,000</dt><dd id="rowTier3Val">—</dd></div>
+            <div><dt data-text="rowBulk">Bulk 10+ Houses (15% flat)</dt><dd id="rowBulkVal">—</dd></div>
+            <div><dt data-text="rowTotalStamp">Total Residential Stamp Duty</dt><dd id="rowTotalStampVal">—</dd></div>
+            <div><dt data-text="rowHtbTenPct">HTB 10% of Purchase Price</dt><dd id="rowHtbTenPctVal">—</dd></div>
+            <div><dt data-text="rowHtbCap">HTB Statutory Cap</dt><dd id="rowHtbCapVal">—</dd></div>
+            <div><dt data-text="rowHtbGrant">Help to Buy (HTB) Grant</dt><dd id="rowHtbGrantVal">—</dd></div>
+            <div><dt data-text="rowMinDeposit">10% Minimum Deposit</dt><dd id="rowMinDepositVal">—</dd></div>
+            <div><dt data-text="rowNetDeposit">Net Cash Deposit (after HTB)</dt><dd id="rowNetDepositVal">—</dd></div>
+            <div><dt data-text="rowUpfrontCash">Upfront Cash (Net Dep. + Duty)</dt><dd id="rowUpfrontCashVal">—</dd></div>
+          </dl>
+        </div>
+
+        <p id="toastStatus" class="toast-status" role="status" aria-live="polite"></p>
+        <div id="manualCopyBox" class="manual-copy-box" hidden>
           <div class="section-head">
-            <h2 class="section-title" data-text="breakdownTitle">Stamp Duty &amp; HTB breakdown</h2>
-            <span id="vatBasisTag" class="basis-pill">VAT-excl. base</span>
+            <label for="manualCopyArea" data-text="manualCopyLabel">Clipboard blocked — select and copy the text below:</label>
+            <button id="closeManualCopyBtn" type="button" class="btn-sm" data-text="close">Close</button>
           </div>
-          <div class="table-scroll">
-            <table class="band-table">
-              <thead>
-                <tr>
-                  <th scope="col" data-text="colBand">Tier</th>
-                  <th scope="col" class="num" data-text="colSlice">Taxable</th>
-                  <th scope="col" class="num" data-text="colRate">Rate</th>
-                  <th scope="col" class="num" data-text="colTax">Duty</th>
-                </tr>
-              </thead>
-              <tbody id="breakdownBody"></tbody>
-            </table>
-          </div>
+          <textarea id="manualCopyArea" readonly rows="4"></textarea>
         </div>
-
-        <div class="cbi-summary">
-          <div class="section-title" data-text="cbiHeading">Central Bank LTI &amp; deposit check</div>
-          <div id="cbiRows" class="cbi-grid tabular"></div>
-        </div>
-
-        <div class="action-bar">
-          <button id="shareResult" type="button" class="btn-primary" data-role="share">
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M12 3v12M7.5 7.5 12 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <span data-text="share">Share</span>
-          </button>
-          <button id="copySummary" type="button" class="btn-secondary">
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-            <span data-text="copySummary">Copy summary</span>
-          </button>
-          <button id="printBtn" type="button" class="btn-secondary">
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><rect x="6" y="14" width="12" height="7" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-            <span data-text="printSummary">Print A4</span>
-          </button>
-          <button id="resetBtn" type="button" class="btn-quiet" data-text="resetBtn">Reset</button>
-        </div>
-
-        <p class="disclaimer" data-text="disclaimerShort">For local estimation only — not formal legal, tax, or mortgage advice. Based on Revenue.ie &amp; Central Bank of Ireland 2025–2026 rules; verify with your solicitor or Revenue before signing.</p>
       </section>
     </div>
+
+    <section class="panel sources-panel" aria-labelledby="sourcesHeading">
+      <h2 id="sourcesHeading" data-text="sourcesHeading">Legal Basis (2026) &amp; Scope Limits</h2>
+      <p class="caveat" data-text="caveatText"></p>
+      <ul class="source-list">
+        <li><a href="https://www.revenue.ie/en/property/stamp-duty/calculating-stamp-duty/residential-property.aspx" target="_blank" rel="noopener noreferrer">Revenue Commissioners (Ireland) — Stamp Duty Rates on Residential Property (1% / 2% / 6%)</a></li>
+        <li><a href="https://www.revenue.ie/en/property/help-to-buy-incentive/index.aspx" target="_blank" rel="noopener noreferrer">Revenue Commissioners (Ireland) — Help to Buy (HTB) Incentive (€30k/€35k Cap, €500k Limit, ≥70% LTV)</a></li>
+      </ul>
+    </section>
   </main>
 
-  <dialog aria-labelledby="guide">
-    <form method="dialog" class="dialog-header">
-      <h2 id="guide" data-text="help">Help &amp; Irish rules</h2>
-      <button id="close" aria-label="Close">×</button>
-    </form>
-
-    <section class="help-section">
-      <h3 data-text="helpRulesTitle">Irish rules &amp; sources (IE · 2025–2026)</h3>
-      <p>Built exclusively for <strong>Republic of Ireland (IE)</strong> residential property purchases using <strong>2025–2026</strong> thresholds from <strong>Revenue Commissioners (Revenue.ie)</strong> and the <strong>Central Bank of Ireland</strong>:</p>
-      <p><strong>1. Residential Stamp Duty:</strong> <strong>1%</strong> up to €1,000,000, <strong>2%</strong> from €1,000,000 to €1,500,000, and <strong>6%</strong> over €1,500,000 (exempt from 6% for 3+ apartments in the same block; 15% flat rate for 10+ bulk houses/duplexes). For brand-new builds, Stamp Duty applies to the <strong>VAT-exclusive price</strong> (price ÷ 1.135).</p>
-      <p><strong>2. Help to Buy (HTB):</strong> For qualifying First-Time Buyers of new builds or self-builds priced at <strong>€500,000 or less</strong> with a mortgage of at least <strong>70% LTV</strong>. Relief is the lowest of: <strong>10%</strong> of purchase value, the statutory cap (<strong>€30,000</strong> or <strong>€35,000</strong> for contracts from 7 Oct 2026), and your previous <strong>4 tax years' Income Tax &amp; DIRT</strong> paid (excluding USC/PRSI).</p>
-      <p><strong>3. Central Bank Mortgage Limits:</strong> Up to <strong>4× gross annual income (LTI)</strong> for First-Time Buyers (<strong>3.5×</strong> for second/subsequent buyers) and <strong>90% LTV</strong> (10% minimum deposit). Individual lender underwriting and exception allowances may vary.</p>
-    </section>
-
-    <section class="help-section">
-      <h3 data-text="helpDisclaimerTitle">Important legal &amp; tax disclaimer</h3>
-      <p><strong>For local estimation only.</strong> This tool does not provide formal legal, tax, financial, or conveyancing advice. All calculations execute 100% locally in your browser with zero data uploads. Always confirm final Revenue ROS figures, HTB eligibility, and lender terms with your solicitor or mortgage advisor.</p>
-    </section>
-
+  <dialog id="aboutDialog" aria-labelledby="aboutTitle">
+    <div class="dialog-head">
+      <h2 id="aboutTitle" data-text="about">About</h2>
+      <button id="closeAboutBtn" type="button" class="btn-sm" data-text="close">Close</button>
+    </div>
+    <p data-text="aboutBody"></p>
+    <p class="meta-line">Rule Set: <code>ie-stamp-htb-2026</code> · <span id="activeVersion">v003</span> · <a href="./LICENSE" dir="ltr">MIT License</a> · <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">webApps</a></p>
     <!-- web:install -->
-    <section class="help-section">
-      <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
-      <p data-text="browserUpdates"></p>
-      <span id="updateStatus" role="status"></span>
-      <a id="offline" href="./offline.html" download="ie-stamp-htb.html">
-        <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
-      </a>
-      <p data-text="downloadHelp"></p>
-      <details id="versions">
-        <summary data-text="pastTitle">Version history</summary>
-        <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
-        <p data-text="pastHint"></p>
-        <p id="versionNotice" role="status" hidden></p>
-        <ul id="pastVersions"></ul>
-        <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
-      </details>
-      <h3>iPhone / iPad</h3>
-      <p data-text="installApple"></p>
-      <h3>Android</h3>
-      <p data-text="installAndroid"></p>
-    </section>
+    <div class="update-row">
+      <span data-text="browserUpdates">Automatic online updates</span>
+      <button id="update" type="button" class="btn-sm" hidden data-text="checkUpdate">Check for updates</button>
+      <span id="updateStatus" role="status" aria-live="polite"></span>
+    </div>
+    <div id="versions" hidden>
+      <p id="versionNotice"></p>
+      <div id="pastVersions"></div>
+      <button id="allVersions" type="button" class="btn-sm" hidden></button>
+    </div>
     <!-- /web:install -->
-
-    <footer>
-      <p data-text="author"></p>
-      <div class="footer-links">
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=ie-stamp-htb&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
-        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
-        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
-      </div>
-    </footer>
   </dialog>
-
-  <div id="toast" popover="manual" role="status" aria-live="polite">
-    <span id="toastText"></span>
-    <button id="toastUndo" type="button" class="toast-undo" hidden data-text="undo">Undo</button>
-  </div>
 </body>
 </html>

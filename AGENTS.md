@@ -1,31 +1,7 @@
-# ie-stamp-htb 專案規則
+# ie-stamp-htb — Project Guide
 
-此為獨立的 GitHub Pages Web App。先讀全域指示指定的共用庫，或相鄰的 ../webapp-kit/AGENTS.md 及其共用章節。無法存取時，讀 [完整規則快照](docs/WEBAPP-RULES.md)。本專案的具體例外優先。用繁體中文溝通。
-
-- 每次施工先依共用開工流程檢查規範更新。已登記時從共用庫執行 `node tools/audit.mjs changes ie-stamp-htb`，核對收件匣和適用範圍。無可靠基準時重讀完整原文。再按固定順序查本專案的 `README.md`、`docs/HANDOFF.md`、`docs/KNOWLEDGE.md`（**必先完整讀完第一層「願景／憲法／真人原話」與第二層「給人看的技術真相」，絕不擅改真人原話與憲法**）、`docs/RIGHTS.md` 和 Git 工作區；預設嚴格隔離不讀其他專案。保留既有修改。討論定案、出現隱性技術取捨、解坑或換題時依共用庫 `docs/KNOWLEDGE.md` 自動記錄重點並定期壓縮；使用者說「`收尾`」時依共用庫標準收尾 SOP 一次完成交接、知識更新、未提交盤點、釋鎖與共通規範建議。新偏好依共用流程維護，不在多個專案重複改寫。
-- 只有本產品負責窗口可依授權改本產品。直接討論、指定文件化、疑慮、取捨與回顧依共用庫的私人工作紀錄規範辦理。先累積的事項待確認後才施工。跨案問題回報，不代改其他 App。
-- 從本機總覽的本產品頁查待確認續談，換題時記下進度並主動確認是否續談。文件化要核對可從該頁找到。整理最有價值的產品特色，供公開清單徵詢。可質疑共通規範，與相關窗口及使用者討論，由使用者定案。
-- 模仿實物前先查使用說明、釐清使用場景，有疑問先討論再實作。
-- 先與使用者來回討論。涉及操作配置時先依使用頻率確認大致版面，擬真與人體工學有衝突或手機有實物沒有的優勢時，先討論取捨。確認範圍後問「要開始實做嗎？」等明確同意才實作。
-- 計數器、加號圖示只是起點。依使用者需求替換核心功能、補齊各語系文字和實測，更新交接與授權文件。不要直接發布示範內容。
-- App 交付內容修改後先核對 origin/main，第一次預覽前執行 `node tools/prepare-preview.mjs` 編下一版並建置單檔，再跑`node --test tools/verify.mjs` 及產品測試，確認離線檔與來源同步。用 `node tools/preview.mjs` 預覽。提供預覽後問「要不要 git & gh？」未獲同意先保留工作區，不暫存或提交。只同意 Git 就只做本機提交。
-- 明確同意 Git 與 GH 後才依共用流程存檔並發布。確認該 App 的 GitHub 目的地、隱私、授權與 Pages 設定，乾淨的 main 使用 `node tools/publish.mjs`，只核對並使用已預覽的版號，不再加一。另行等待 Pages 部署並核對線上版號及離線檔。
-
-## 新舊 App 交付重點
-
-- 版號用小寫 `v` 加至少三位十進位整數，不足補零。第 22 版為 `v022`，超過 999 保留全部位數。頁面、離線版與目錄應一致。
-
-- 從瀏覽器及公開清單開啟工具自動查版，從工具自己的主畫面或獨立安裝圖示啟動則只在問號按「檢查更新並安裝」才更新。快取隔離，失敗保留原版，使用中不中斷，下載 HTML 固定版本。
-- 保留「？」歷史版本。依共用規範核對前次正式發布、固定單檔、版本隔離與排除清單。發布後驗證 history/index.json 及開啟和下載，勿將舊版各自登錄目錄。
-- 依主要用途評估裝置及實體鍵盤，手持工具頂部重要文字與控制項保留安全區外的額外間距。實測 Safari、主畫面、直橫向與工具列伸縮。保留對應測試，修改排版時一併驗證。
-- 公開收錄的工具發布前填妥 `tools/directory-names.json` 的 18 個當地名稱，繁簡中文均須含中文，不用專案代號或英文整批代填，並在 README 放入已核對的公開目錄連結。私人案只登記本機。公開工具每次存檔並發布都要自動同步 GitHub 公開 webApps 目錄與 Local 測試清單。已收錄工具純版號更新依 R023 從共用庫執行 `node tools/publish-app.mjs <資料夾> --publish`，由程式同步、分別驗收並讀取 JSON 回條。已發布只補同步用 `--sync`，不另喚醒 AI。新收錄及文案變更另行核對。
-
-## 本專案特有需求
-
-- **地區分類**：**(A) 類硬法規／硬格式地區限定 App**，ISO 3166-1 alpha-2 `data-region="IE"`（愛爾蘭／Ireland）。
-- **核心領域規則**：
-  1. 愛爾蘭住宅印花稅（Revenue.ie）：`1%`（≤ €1,000,000）、`2%`（€1,000,000–€1,500,000）、`6%`（> €1,500,000）；新建案依未含 13.5% VAT 之價格課徵（`price ÷ 1.135`）；3 戶以上同棟公寓免除 6% 級距（上限 2%）；12 個月內買 10 戶以上住宅採 15% 單一稅率。
-  2. Help to Buy（HTB）：首購族購買或自建價格 ≤ €500,000 且房貸成數 ≥ 70% LTV，取「10% 房價」、「法定上限（€30,000；2026-10-07 起簽約可選 €35,000）」與「前 4 個稅年已繳 Income Tax + DIRT 總額」三者最小值。
-  3. 愛爾蘭央行（Central Bank of Ireland）房貸上限：首購族 `4×` 年總收入（LTI）、換屋族 `3.5×` LTI，且皆受 `90% LTV`（最低 10% 頭期款）限制。
-- **語系豁免（R127）**：`v001 · Beta` 期僅提供英文介面（`[en]`），強制隱藏 `#language`；`tools/directory-names.json` 仍填齊全 18 語系名稱並註明愛爾蘭／Ireland。轉正摘除 `Beta` 前須補齊全 18 語系 UI 並通過 `PERSONA-QA`。
-- **法規常數與跨年度警示（R130）**：`calc.js` 導出標準 `LAW_META`（`reviewDue: '2027-01-01'`），系統日期跨過 `reviewDue` 時顯示低調黃條提醒並保持開放試算。
+- **Region / Model**: `IE` · `M11` · `calculator-kit v1.1.0` (locked `v1.1.0-shell`)
+- **Truth Source**: Read [docs/LAW-SPEC.md](docs/LAW-SPEC.md) first before modifying any statutory constant or formula.
+- **Locked Shell Files** (DO NOT edit directly): `calc-shell.js`, `sw.js`, `site.js`, `download.js`, `style.css`.
+- **Verification**: Run `node C:\projects\webApp\webapp-kit\tools\run-all-gates.mjs ie-stamp-htb --out-dir <scratch>` after any change.
+- **Test Profile**: [tools/test-profile.json](tools/test-profile.json) (`confirmed`, `v003`).

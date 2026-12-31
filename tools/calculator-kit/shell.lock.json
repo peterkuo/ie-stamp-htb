@@ -1,0 +1,14 @@
+{
+  "shellVersion": "1.1.0-shell",
+  "slug": "ie-stamp-htb",
+  "defaultLang": "en",
+  "accent": "#15803d",
+  "accentSoft": "#f0fdf4",
+  "hashes": {
+    "calc-shell.js": "b0179bcbbbf1a5904df55312889423a5b1330aedc36fe9255d317654d29b877f",
+    "sw.js": "82ad7eac090a9ddddbc4d02a0dbfd9d1d3a4b7e70dbf1b6672ad812ec92cf3cd",
+    "site.js": "e51c858c60970b4cba1cb46df3bb020b608bafc065ab1a3281ea64d4a42b225b",
+    "download.js": "af3ae0726aad608c5bf1401f286c47b24e9edbb170ba445157fbfb18868fed3e",
+    "style.css": "6dc47ba2900f919a922f54e076063c4ced81728705e352092bdb1be36ae33448"
+  }
+}

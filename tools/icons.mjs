@@ -1,4 +1,4 @@
-// Minimal house + roof gable icon for IE Stamp Duty & HTB Calc.
+// Switzerland Parcel Import VAT & Customs emblem icon generator (180, 192, 512 PNG)
 import { deflateSync, crc32 } from 'node:zlib';
 import { mkdirSync, writeFileSync } from 'node:fs';
 
@@ -7,31 +7,9 @@ function number(n) {
   b.writeUInt32BE(n);
   return b;
 }
-
 function chunk(type, data) {
   const input = Buffer.concat([Buffer.from(type), data]);
   return Buffer.concat([number(data.length), input, number(crc32(input))]);
-}
-
-function isHousePixel(nx, ny) {
-  // Normalized coordinates [-0.5, 0.5]
-  const absX = Math.abs(nx);
-  // Roof outline
-  const roofTop = -0.26;
-  const roofEaveY = -0.02;
-  const roofHalfW = 0.30;
-  const slope = (roofEaveY - roofTop) / roofHalfW;
-  const onRoof = ny >= roofTop && ny <= roofEaveY + 0.04 && absX <= roofHalfW &&
-    Math.abs((ny - roofTop) - slope * absX) <= 0.055;
-  // Walls
-  const wallHalfW = 0.21;
-  const wallTop = -0.01;
-  const wallBot = 0.25;
-  const inWallBox = absX <= wallHalfW && ny >= wallTop && ny <= wallBot;
-  const onWallStroke = inWallBox && (absX >= wallHalfW - 0.052 || ny >= wallBot - 0.052);
-  // Doorway cutout / bar
-  const onDoor = absX <= 0.055 && ny >= 0.09 && ny <= wallBot - 0.05;
-  return onRoof || onWallStroke || onDoor;
 }
 
 mkdirSync('icons', { recursive: true });
@@ -41,8 +19,15 @@ for (const n of [180, 192, 512]) {
     for (let x = 0; x < n; x++) {
       const nx = (x + 0.5) / n - 0.5;
       const ny = (y + 0.5) / n - 0.5;
-      const ink = isHousePixel(nx, ny);
-      data.writeUIntBE(ink ? 0xf5f3ec : 0x1d5a42, y * (n * 3 + 1) + 1 + x * 3, 3);
+      const adx = Math.abs(nx);
+      const ady = Math.abs(ny);
+      const inCross = (adx <= 0.085 && ady <= 0.25) || (ady <= 0.085 && adx <= 0.25);
+      const isHex = adx <= 0.34 && ady <= 0.38 && (adx * 0.58 + ady <= 0.49);
+      const isInner = adx <= 0.29 && ady <= 0.33 && (adx * 0.58 + ady <= 0.42);
+      let color = 0xb81d24; // Swiss Red background
+      if (isHex && !isInner) color = 0xf6f4ef; // warm ivory parcel hexagon frame
+      else if (inCross) color = 0xffffff; // crisp Swiss cross inside parcel
+      data.writeUIntBE(color, y * (n * 3 + 1) + 1 + x * 3, 3);
     }
   }
   const png = Buffer.concat([
